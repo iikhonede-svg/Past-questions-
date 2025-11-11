@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Past Questions</title>
+<style>
+    body{font-family:Arial, sans-serif;background:#f7f7f7;margin:0;padding:0}
+    header{background:#0b63ff;color:#fff;padding:15px;text-align:center}
+    .container{max-width:900px;margin:auto;padding:15px}
+    input, select{padding:10px;width:100%;margin:10px 0;border-radius:6px;border:1px solid #ccc}
+    .card{background:#fff;padding:15px;border-radius:8px;margin:10px 0;
+        box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+    .subject{background:#eef3ff;color:#0b63ff;padding:4px 8px;border-radius:4px;font-size:13px}
+    .answer{display:none;color:#0b63ff;margin-top:5px}
+    button{padding:8px 10px;border:none;background:#0b63ff;color:white;border-radius:5px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+    <h2>Exam Past Questions</h2>
+</header>
+
+<div class="container">
+    <input type="search" id="searchBox" placeholder="Search by question, subject or year...">
+
+    <select id="subjectFilter">
+        <option value="">All subjects</option>
+    </select>
+
+    <div id="questionList"></div>
+</div>
+
+<script>
+    // ✅ Add your questions here
+    const questions = [
+        {id:1,subject:"Accounting",year:"2024",question:"What is the accounting equation?",answer:"Assets = Liabilities + Owner's Equity"},
+        {id:2,subject:"Economics",year:"2023",question:"Define demand",answer:"Demand is the quantity of a good a consumer is willing to buy at a given price"},
+        {id:3,subject:"Commerce",year:"2022",question:"What is a cheque?",answer:"A cheque is a written order to a bank to pay a stated amount to a person"},
+    ];
+
+    const list = document.getElementById("questionList");
+    const filter = document.getElementById("subjectFilter");
+    const search = document.getElementById("searchBox");
+
+    // Fill subject dropdown
+    const subjects = [...new Set(questions.map(q => q.subject))];
+    subjects.forEach(s => {
+        let o = document.createElement("option");
+        o.value = o.innerText = s;
+        filter.appendChild(o);
+    });
+
+    function display(){
+        list.innerHTML = "";
+        let term = search.value.toLowerCase();
+        let sub = filter.value;
+
+        let data = questions.filter(q => {
+            return (sub=="" || q.subject==sub) &&
+                (q.question.toLowerCase().includes(term) ||
+                q.subject.toLowerCase().includes(term) ||
+                q.year.includes(term))
+        });
+
+        if(data.length === 0){
+            list.innerHTML = "<p>No questions found</p>";
+            return;
+        }
+
+        data.forEach(q => {
+            let div = document.createElement("div");
+            div.className = "card";
+            div.innerHTML = `
+                <span class="subject">${q.subject} • ${q.year}</span>
+                <p><strong>${q.question}</strong></p>
+                <button onclick="toggle(${q.id})">Show Answer</button>
+                <p class="answer" id="ans${q.id}">${q.answer}</p>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    function toggle(id){
+        let ans = document.getElementById("ans"+id);
+        ans.style.display = ans.style.display === "block" ? "none" : "block";
+    }
+
+    search.addEventListener("input", display);
+    filter.addEventListener("change", display);
+    display();
+</script>
+
+</body>
+</html>
